@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Produce — Freshfield Farm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/freshfield.css" />
+  <style>
+    .produce-hero {
+      background: var(--accent-light);
+      border-bottom: 1px solid oklch(88% 0.06 152);
+      padding: 28px 0;
+    }
+    .produce-hero-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .produce-hero-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .produce-hero-meta { font-size: 14px; color: oklch(45% 0.1 152); margin-top: 4px; }
+    .freshness-pill {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 14px 24px;
+      font-size: 13px;
+    }
+    .freshness-pill strong { display: block; font-size: 17px; margin-bottom: 2px; }
+
+    .produce-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 40px;
+      padding: 32px 0 64px;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar { position: sticky; top: calc(var(--nav-h) + 20px); height: fit-content; }
+    .sidebar-section { margin-bottom: 24px; }
+    .sidebar-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .filter-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .filter-check input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+    .filter-check-label { flex: 1; }
+    .filter-check-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .price-range { padding: 4px 0; }
+    .price-range input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 8px 0;
+    }
+    .price-range-vals { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+    /* ── Toolbar ── */
+    .produce-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .sort-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+    .sort-tab {
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .sort-tab.active { background: var(--surface); color: var(--fg); box-shadow: var(--shadow-sm); }
+
+    /* ── Season banner ── */
+    .season-banner {
+      background: linear-gradient(90deg, var(--accent), oklch(52% 0.14 152));
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .season-banner-emoji { font-size: 24px; }
+    .season-banner-text { flex: 1; }
+    .season-banner-title { font-weight: 700; font-size: 15px; }
+    .season-banner-sub { font-size: 13px; opacity: 0.85; }
+
+    /* ── Product grid ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 36px;
+    }
+    .page-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="home.html">
+      <span class="nav-logo-name">Freshfield Farm</span>
+      <span class="nav-logo-est">Est. 1973 · Southside, Jacksonville</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="produce.html" class="active">Produce</a></li>
+      <li><a href="#">Our Story</a></li>
+      <li><a href="#">Locations</a></li>
+    </ul>
+    <input type="search" class="nav-search" placeholder="Search produce…" id="searchInput" />
+    <a href="cart.html" class="nav-cart-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart <span class="cart-badge">0</span>
+    </a>
+  </div>
+</header>
+
+<div class="produce-hero">
+  <div class="produce-hero-inner">
+    <div>
+      <div class="produce-hero-title">🥦 Produce</div>
+      <div class="produce-hero-meta">84 items · Restocked daily from 12 partner farms · Last update: <strong>Today 6:14 AM</strong></div>
+    </div>
+    <div class="freshness-pill">
+      <strong>12 Items</strong>
+      harvested since sunrise
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="home.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="shop.html">Shop</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Produce</span>
+  </div>
+
+  <div class="produce-layout">
+
+    <!-- Sidebar filters -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Category</div>
+        <label class="filter-check"><input type="checkbox" onchange="rerender()" data-filter="cat-veg" checked /> <span class="filter-check-label">Vegetables</span><span class="filter-check-count">48</span></label>
+        <label class="filter-check"><input type="checkbox" onchange="rerender()" data-filter="cat-fruit" checked /> <span class="filter-check-label">Fruits</span><span class="filter-check-count">22</span></label>
+        <label class="filter-check"><input type="checkbox" onchange="rerender()" data-filter="cat-herb" checked /> <span class="filter-check-label">Herbs</span><span class="filter-check-count">14</span></label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Source</div>
+        <label class="filter-check"><input type="checkbox" onchange="rerender()" data-filter="src-local" checked /><span class="filter-check-label">Local (FL/GA)</span><span class="filter-check-count">61</span></label>
+        <label class="filter-check"><input type="checkbox" onchange="rerender()" data-filter="src-organic" /><span class="filter-check-label">Certified Organic</span><span class="filter-check-count">23</span></label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Price</div>
+        <div class="price-range">
+          <input type="range" min="0" max="10" value="10" id="priceMax" oninput="document.getElementById('priceMaxVal').textContent='$'+this.value; rerender();" />
+          <div class="price-range-vals"><span>$0</span><span id="priceMaxVal">$10</span></div>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary btn-sm" style="width:100%; margin-top:8px;" onclick="clearFilters()">Clear Filters</button>
+    </aside>
+
+    <!-- Product content -->
+    <div>
+      <div class="season-banner">
+        <div class="season-banner-emoji">☀️</div>
+        <div class="season-banner-text">
+          <div class="season-banner-title">Florida Summer Season — Peak Freshness</div>
+          <div class="season-banner-sub">Corn, tomatoes, peppers, and cucumbers are at their best right now</div>
+        </div>
+        <a href="#" style="color:rgba(255,255,255,0.8); font-size:13px; white-space:nowrap;">What's in season →</a>
+      </div>
+
+      <!-- Sort tabs + count -->
+      <div class="produce-toolbar">
+        <span style="font-size:14px; color:var(--muted);"><strong id="countLabel" style="color:var(--fg);">12</strong> items</span>
+        <div class="sort-tabs">
+          <button class="sort-tab active" onclick="setSort('featured', this)">Featured</button>
+          <button class="sort-tab" onclick="setSort('price-asc', this)">Price ↑</button>
+          <button class="sort-tab" onclick="setSort('price-desc', this)">Price ↓</button>
+          <button class="sort-tab" onclick="setSort('az', this)">A–Z</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="pagination">
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">Freshfield Farm</div>
+      <div class="footer-brand-desc">Direct from the farms we know by name since 1973.</div>
+    </div>
+    <div><div class="footer-heading">Shop</div><ul class="footer-links"><li><a href="produce.html">Produce</a></li><li><a href="shop.html">Meats</a></li><li><a href="shop.html">Seafood</a></li></ul></div>
+    <div><div class="footer-heading">Help</div><ul class="footer-links"><li><a href="#">How It Works</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div><div class="footer-heading">Visit</div><ul class="footer-links"><li><a href="#">5367 Spring Park Rd</a></li><li><a href="#">Mon–Sat 8am–7pm</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 Freshfield Farm</span><span>Privacy · Terms</span></div>
+</footer>
+
+<script src="../js/cart.js"></script>
+<script>
+var PRODUCE = [
+  { id:'p001', name:'Heirloom Tomatoes',  cat:'veg',   src:'local', tags:['In Season','Just In'], price:3.49, unit:'/lb',    source:'Hernandez Family Farm · Plant City', emoji:'🍅', bg:'linear-gradient(135deg,#ffe0d0,#ffb8a0)' },
+  { id:'p002', name:'Florida Sweet Corn', cat:'veg',   src:'local', tags:['In Season','Local'],   price:0.79, unit:'/ear',   source:'Sunshine Ridge Farm · Hastings',    emoji:'🌽', bg:'linear-gradient(135deg,#fff3c0,#ffe080)' },
+  { id:'p003', name:'Local Strawberries', cat:'fruit', src:'local', tags:['In Season'],            price:4.99, unit:'/pint', source:'Berry Hill Farm · Plant City',       emoji:'🍓', bg:'linear-gradient(135deg,#ffd0e8,#ff9fc0)' },
+  { id:'p004', name:'Baby Arugula',       cat:'veg',   src:'organic',tags:['Organic'],             price:3.99, unit:'/bag',  source:'Green Valley Organics · Gainesville',emoji:'🥗', bg:'linear-gradient(135deg,#d0f0c0,#a0d880)' },
+  { id:'p005', name:'Rainbow Carrots',    cat:'veg',   src:'local', tags:['Local'],                price:2.99, unit:'/bunch',source:'Root & Stem Farm · Ocala',           emoji:'🥕', bg:'linear-gradient(135deg,#ffe4b0,#ffb840)' },
+  { id:'p006', name:'Florida Avocados',   cat:'fruit', src:'local', tags:['Local'],                price:1.99, unit:'/ea',   source:'Grove View Farm · Homestead',        emoji:'🥑', bg:'linear-gradient(135deg,#c8e8c0,#80c870)' },
+  { id:'p007', name:'Vidalia Onions',     cat:'veg',   src:'local', tags:['Local'],                price:1.99, unit:'/lb',   source:'Georgia Sweet Farm',                 emoji:'🧅', bg:'linear-gradient(135deg,#f8e8d0,#e8c870)' },
+  { id:'p008', name:'Fresh Basil',        cat:'herb',  src:'local', tags:['Organic','Local'],      price:2.49, unit:'/bunch',source:'Apopka Herb Garden',                 emoji:'🌿', bg:'linear-gradient(135deg,#d8f0d0,#90d870)' },
+  { id:'p009', name:'Lacinato Kale',      cat:'veg',   src:'organic',tags:['Organic'],             price:2.79, unit:'/bunch',source:'Green Valley Organics · Gainesville',emoji:'🥬', bg:'linear-gradient(135deg,#c8e8c0,#70b860)' },
+  { id:'p010', name:'Yellow Squash',      cat:'veg',   src:'local', tags:['Local','In Season'],    price:1.49, unit:'/lb',   source:'Sunshine Ridge Farm · Hastings',     emoji:'🥒', bg:'linear-gradient(135deg,#fff8c0,#f0e060)' },
+  { id:'p011', name:'Sugar Snap Peas',    cat:'veg',   src:'local', tags:['Local'],                price:4.49, unit:'/bag',  source:'Berry Hill Farm · Plant City',       emoji:'🫛', bg:'linear-gradient(135deg,#d0f0c0,#80c870)' },
+  { id:'p012', name:'Blueberries',        cat:'fruit', src:'local', tags:['In Season','Local'],    price:5.49, unit:'/pint', source:'High Ridge Berry Farm · Ocala',      emoji:'🫐', bg:'linear-gradient(135deg,#d8d0ff,#a090e0)' },
+];
+
+var currentSort = 'featured';
+var searchQ = '';
+
+function tagCls(t) {
+  if (t==='In Season'||t==='Local'||t==='Organic') return 'tag-green';
+  if (t==='Just In') return 'tag-amber';
+  return 'tag-grey';
+}
+
+function rerender() {
+  var maxPrice = parseFloat(document.getElementById('priceMax').value);
+  var items = PRODUCE.filter(function(p) {
+    if (p.price > maxPrice) return false;
+    if (searchQ && !p.name.toLowerCase().includes(searchQ)) return false;
+    return true;
+  });
+  if (currentSort === 'price-asc')  items.sort(function(a,b){ return a.price - b.price; });
+  if (currentSort === 'price-desc') items.sort(function(a,b){ return b.price - a.price; });
+  if (currentSort === 'az')         items.sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  document.getElementById('countLabel').textContent = items.length;
+  var grid = document.getElementById('productGrid');
+  grid.innerHTML = items.map(function(p) {
+    var tags = p.tags.slice(0,2).map(function(t){ return '<span class="tag '+tagCls(t)+'">'+t+'</span>'; }).join('');
+    return '<a href="product.html" class="product-card card card-hover">' +
+      '<div class="product-img" style="background:'+p.bg+';">'+p.emoji+'</div>' +
+      '<div class="product-body">' +
+        '<div class="product-tags">'+tags+'</div>' +
+        '<div class="product-name">'+p.name+'</div>' +
+        '<div class="product-source">'+p.source+'</div>' +
+        '<div class="product-footer">' +
+          '<div><span class="product-price">$'+p.price.toFixed(2)+'</span><span class="product-unit">'+p.unit+'</span></div>' +
+          '<button class="add-btn" data-id="'+p.id+'">+</button>' +
+        '</div>' +
+      '</div>' +
+    '</a>';
+  }).join('');
+
+  grid.querySelectorAll('.add-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      var prod = PRODUCE.find(function(x){ return x.id === btn.dataset.id; });
+      if (prod) Cart.add(prod);
+      btn.textContent = '✓'; btn.classList.add('added');
+      setTimeout(function(){ btn.textContent = '+'; btn.classList.remove('added'); }, 1200);
+    });
+  });
+}
+
+function setSort(s, btn) {
+  currentSort = s;
+  document.querySelectorAll('.sort-tab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  rerender();
+}
+
+function clearFilters() {
+  document.querySelectorAll('[data-filter]').forEach(function(el){ el.checked = false; });
+  document.getElementById('priceMax').value = 10;
+  document.getElementById('priceMaxVal').textContent = '$10';
+  rerender();
+}
+
+document.getElementById('searchInput').addEventListener('input', function(e){
+  searchQ = e.target.value.toLowerCase(); rerender();
+});
+
+rerender();
+</script>
+</body>
+</html>

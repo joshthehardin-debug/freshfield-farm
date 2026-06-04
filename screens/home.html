@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freshfield Farm — Farm Fresh Since 1973</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/freshfield.css" />
+  <style>
+    /* ── Hero ── */
+    .hero {
+      background: var(--nav-bg);
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.03);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: 60px;
+      bottom: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.025);
+    }
+    .hero-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 64px var(--gutter);
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 64px;
+      align-items: center;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--nav-fg);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5dba7a;
+    }
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 64px);
+      font-weight: 700;
+      color: var(--nav-fg);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    .hero-headline em {
+      font-style: normal;
+      color: var(--accent-mid);
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: rgba(245,240,232,0.72);
+      line-height: 1.65;
+      max-width: 480px;
+      margin-bottom: 32px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .hero-stat-val {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--nav-fg);
+    }
+    .hero-stat-lbl {
+      font-size: 12px;
+      color: var(--nav-muted);
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    /* ── Hero produce panel ── */
+    .hero-panel {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 28px;
+    }
+    .hero-panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--nav-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero-panel-items { display: flex; flex-direction: column; gap: 12px; }
+    .hero-panel-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .hero-panel-emoji { font-size: 28px; width: 36px; text-align: center; }
+    .hero-panel-info { flex: 1; }
+    .hero-panel-name { font-size: 14px; font-weight: 600; color: var(--nav-fg); }
+    .hero-panel-farm { font-size: 11px; color: var(--nav-muted); margin-top: 1px; }
+    .hero-panel-price {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--nav-fg);
+    }
+    .freshness-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5dba7a;
+      flex-shrink: 0;
+    }
+
+    /* ── Departments ── */
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    .dept-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 28px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      color: var(--fg);
+      transition: all 0.2s;
+    }
+    .dept-tile:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+      transform: translateY(-3px);
+    }
+    .dept-emoji { font-size: 38px; }
+    .dept-name { font-size: 13px; font-weight: 700; letter-spacing: 0.01em; text-align: center; }
+    .dept-count { font-size: 11px; color: var(--muted); }
+
+    /* ── Today's Picks grid ── */
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    /* ── Farm Story ── */
+    .farm-story {
+      background: var(--nav-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .farm-story-text {
+      padding: 56px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .farm-story-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-mid);
+      margin-bottom: 14px;
+    }
+    .farm-story-headline {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--nav-fg);
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .farm-story-body {
+      font-size: 15px;
+      color: var(--nav-muted);
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+    .farm-story-panel {
+      background: oklch(16% 0.055 152);
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+    .farmer-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .farmer-name { font-size: 15px; font-weight: 700; color: var(--nav-fg); margin-bottom: 3px; }
+    .farmer-farm { font-size: 12px; color: var(--nav-muted); margin-bottom: 6px; }
+    .farmer-item { font-size: 13px; color: var(--accent-mid); font-weight: 600; }
+
+    /* ── How it Works ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .step-card {
+      text-align: center;
+      padding: 40px 32px;
+    }
+    .step-num {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .step-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+    .step-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ── Banner ── */
+    .pickup-banner {
+      background: var(--accent-light);
+      border: 1px solid oklch(85% 0.06 152);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .pickup-banner-text strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="home.html">
+      <span class="nav-logo-name">Freshfield Farm</span>
+      <span class="nav-logo-est">Est. 1973 · Southside, Jacksonville</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html" class="active">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="produce.html">Produce</a></li>
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#">Locations</a></li>
+    </ul>
+    <input type="search" class="nav-search" placeholder="Search produce, meats…" />
+    <a href="cart.html" class="nav-cart-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart
+      <span class="cart-badge">0</span>
+    </a>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Now Accepting Online Orders
+      </div>
+      <h1 class="hero-headline">
+        <em>Farm Fresh</em><br>
+        Since 1973.
+      </h1>
+      <p class="hero-sub">Jacksonville's best-kept secret for produce, meats, and seafood — straight from the farms we know by name. Now with same-day pickup on Spring Park Road.</p>
+      <div class="hero-actions">
+        <a href="shop.html" class="btn btn-amber btn-lg">Shop Now</a>
+        <a href="#story" class="btn btn-ghost btn-lg">Our Story</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">4.5★</div>
+          <div class="hero-stat-lbl">290+ Yelp Reviews</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">50+</div>
+          <div class="hero-stat-lbl">Years Family-Run</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">12</div>
+          <div class="hero-stat-lbl">Partner Farms</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="hero-panel-title">Just Arrived This Morning</div>
+      <div class="hero-panel-items">
+        <div class="hero-panel-item">
+          <span class="hero-panel-emoji">🍅</span>
+          <div class="hero-panel-info">
+            <div class="hero-panel-name">Heirloom Tomatoes</div>
+            <div class="hero-panel-farm">Hernandez Family Farm, Plant City</div>
+          </div>
+          <div class="freshness-dot"></div>
+          <div class="hero-panel-price">$3.49/lb</div>
+        </div>
+        <div class="hero-panel-item">
+          <span class="hero-panel-emoji">🌽</span>
+          <div class="hero-panel-info">
+            <div class="hero-panel-name">Florida Sweet Corn</div>
+            <div class="hero-panel-farm">Sunshine Ridge Farm, Hastings</div>
+          </div>
+          <div class="freshness-dot"></div>
+          <div class="hero-panel-price">$0.79/ear</div>
+        </div>
+        <div class="hero-panel-item">
+          <span class="hero-panel-emoji">🦐</span>
+          <div class="hero-panel-info">
+            <div class="hero-panel-name">Wild Gulf Shrimp</div>
+            <div class="hero-panel-farm">Gulf Coast Seafood Co., Apalachicola</div>
+          </div>
+          <div class="freshness-dot"></div>
+          <div class="hero-panel-price">$14.99/lb</div>
+        </div>
+        <div class="hero-panel-item">
+          <span class="hero-panel-emoji">🥩</span>
+          <div class="hero-panel-info">
+            <div class="hero-panel-name">Grass-fed Ground Beef</div>
+            <div class="hero-panel-farm">Tidewater Ranch, Valdosta</div>
+          </div>
+          <div class="freshness-dot"></div>
+          <div class="hero-panel-price">$8.99/lb</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pickup banner -->
+<div class="container" style="margin-top: 28px;">
+  <div class="pickup-banner">
+    <span style="font-size:15px;">📍 <strong>5367 Spring Park Road, Southside</strong> — Pickup hours Mon–Sat 8am–7pm, Sun 9am–5pm</span>
+    <a href="checkout.html" class="btn btn-primary btn-sm">Schedule Pickup →</a>
+  </div>
+</div>
+
+<!-- Departments -->
+<section class="page-section">
+  <div class="container">
+    <div class="section-hd">
+      <div>
+        <div class="section-title">Shop by Department</div>
+        <div class="section-sub">All sourced daily. All priced honestly.</div>
+      </div>
+      <a href="shop.html" class="section-link">View all products →</a>
+    </div>
+    <div class="dept-grid">
+      <a href="produce.html" class="dept-tile">
+        <span class="dept-emoji">🥦</span>
+        <span class="dept-name">Produce</span>
+        <span class="dept-count">84 items</span>
+      </a>
+      <a href="shop.html" class="dept-tile">
+        <span class="dept-emoji">🥩</span>
+        <span class="dept-name">Meats &amp; Poultry</span>
+        <span class="dept-count">38 items</span>
+      </a>
+      <a href="shop.html" class="dept-tile">
+        <span class="dept-emoji">🐟</span>
+        <span class="dept-name">Seafood</span>
+        <span class="dept-count">22 items</span>
+      </a>
+      <a href="shop.html" class="dept-tile">
+        <span class="dept-emoji">🧀</span>
+        <span class="dept-name">Dairy &amp; Eggs</span>
+        <span class="dept-count">31 items</span>
+      </a>
+      <a href="shop.html" class="dept-tile">
+        <span class="dept-emoji">🍞</span>
+        <span class="dept-name">Bakery</span>
+        <span class="dept-count">18 items</span>
+      </a>
+      <a href="shop.html" class="dept-tile">
+        <span class="dept-emoji">🥗</span>
+        <span class="dept-name">Deli &amp; Prepared</span>
+        <span class="dept-count">24 items</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Today's Picks -->
+<section class="page-section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-hd">
+      <div>
+        <div class="section-title">Today's Best</div>
+        <div class="section-sub">Handpicked by our buyers this morning</div>
+      </div>
+      <a href="produce.html" class="section-link">See all produce →</a>
+    </div>
+    <div class="picks-grid">
+
+      <a href="product.html" class="product-card card card-hover">
+        <div class="product-img" style="background: linear-gradient(135deg,#ffe0d0,#ffb8a0);">🍅</div>
+        <div class="product-body">
+          <div class="product-tags">
+            <span class="tag tag-green">In Season</span>
+            <span class="tag tag-amber">Just In</span>
+          </div>
+          <div class="product-name">Heirloom Tomatoes</div>
+          <div class="product-source">Hernandez Family Farm · Plant City, FL</div>
+          <div class="product-footer">
+            <div><span class="product-price">$3.49</span> <span class="product-unit">/lb</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({id:'p001',name:'Heirloom Tomatoes',price:3.49,unit:'/lb',source:'Hernandez Family Farm',emoji:'🍅',bg:'linear-gradient(135deg,#ffe0d0,#ffb8a0)'}, this)">+</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="shop.html" class="product-card card card-hover">
+        <div class="product-img" style="background: linear-gradient(135deg,#fff3c0,#ffe080);">🌽</div>
+        <div class="product-body">
+          <div class="product-tags"><span class="tag tag-green">Local</span></div>
+          <div class="product-name">Florida Sweet Corn</div>
+          <div class="product-source">Sunshine Ridge Farm · Hastings, FL</div>
+          <div class="product-footer">
+            <div><span class="product-price">$0.79</span> <span class="product-unit">/ear</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({id:'p002',name:'Florida Sweet Corn',price:0.79,unit:'/ear',source:'Sunshine Ridge Farm',emoji:'🌽',bg:'linear-gradient(135deg,#fff3c0,#ffe080)'}, this)">+</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="shop.html" class="product-card card card-hover">
+        <div class="product-img" style="background: linear-gradient(135deg,#ffd0c0,#e8957a);">🥩</div>
+        <div class="product-body">
+          <div class="product-tags"><span class="tag tag-amber">Grass-Fed</span></div>
+          <div class="product-name">Ground Beef 85/15</div>
+          <div class="product-source">Tidewater Ranch · Valdosta, GA</div>
+          <div class="product-footer">
+            <div><span class="product-price">$8.99</span> <span class="product-unit">/lb</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({id:'m001',name:'Ground Beef 85/15',price:8.99,unit:'/lb',source:'Tidewater Ranch',emoji:'🥩',bg:'linear-gradient(135deg,#ffd0c0,#e8957a)'}, this)">+</button>
+          </div>
+        </div>
+      </a>
+
+      <a href="shop.html" class="product-card card card-hover">
+        <div class="product-img" style="background: linear-gradient(135deg,#c8e8ff,#8dc8f0);">🦐</div>
+        <div class="product-body">
+          <div class="product-tags"><span class="tag tag-green">Wild-Caught</span></div>
+          <div class="product-name">Gulf White Shrimp</div>
+          <div class="product-source">Gulf Coast Seafood Co. · Apalachicola, FL</div>
+          <div class="product-footer">
+            <div><span class="product-price">$14.99</span> <span class="product-unit">/lb</span></div>
+            <button class="add-btn" onclick="event.preventDefault(); addToCart({id:'s001',name:'Gulf White Shrimp',price:14.99,unit:'/lb',source:'Gulf Coast Seafood Co.',emoji:'🦐',bg:'linear-gradient(135deg,#c8e8ff,#8dc8f0)'}, this)">+</button>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- Farm Story -->
+<section class="page-section" id="story" style="padding-top: 0;">
+  <div class="container">
+    <div class="farm-story">
+      <div class="farm-story-text">
+        <div class="farm-story-eyebrow">Our Story</div>
+        <h2 class="farm-story-headline">We know every farm<br>by name.</h2>
+        <p class="farm-story-body">The Freshfield family started buying directly from local growers in 1973 — not as a marketing strategy, but because that's how you get the best food. Today we partner with 12 farms within 300 miles. When you buy here, you know exactly where it came from and when it was harvested.</p>
+        <a href="#" class="btn btn-ghost">Meet Our Farmers →</a>
+      </div>
+      <div class="farm-story-panel">
+        <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color: var(--nav-muted); margin-bottom: 4px;">Current Farm Partners</div>
+        <div class="farmer-card">
+          <div class="farmer-name">Hernandez Family Farm</div>
+          <div class="farmer-farm">Plant City, FL · Partner since 1989</div>
+          <div class="farmer-item">Heirloom tomatoes, peppers, cucumber</div>
+        </div>
+        <div class="farmer-card">
+          <div class="farmer-name">Sunshine Ridge Farm</div>
+          <div class="farmer-farm">Hastings, FL · Partner since 2003</div>
+          <div class="farmer-item">Sweet corn, potatoes, cabbage</div>
+        </div>
+        <div class="farmer-card">
+          <div class="farmer-name">Tidewater Ranch</div>
+          <div class="farmer-farm">Valdosta, GA · Partner since 2011</div>
+          <div class="farmer-item">Grass-fed beef, pastured pork</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section class="page-section" style="padding-top: 0;">
+  <div class="container">
+    <div class="section-hd">
+      <div class="section-title">How Online Ordering Works</div>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card card">
+        <div class="step-num">1</div>
+        <div class="step-title">Browse &amp; Add to Cart</div>
+        <div class="step-desc">Shop by department or search. Every item shows its farm source so you know exactly what you're getting.</div>
+      </div>
+      <div class="step-card card">
+        <div class="step-num">2</div>
+        <div class="step-title">Choose Pickup Time</div>
+        <div class="step-desc">Select a same-day or next-day pickup window. Our team picks your order fresh that morning.</div>
+      </div>
+      <div class="step-card card">
+        <div class="step-num">3</div>
+        <div class="step-title">Pull In &amp; Pick Up</div>
+        <div class="step-desc">Drive to 5367 Spring Park Road and we'll bring your bags curbside. No app, no membership, no fees.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">Freshfield Farm</div>
+      <div class="footer-brand-desc">Serving Southside and Englewood families with the freshest produce, meats, and seafood since 1973. Family-run. Farm-direct.</div>
+      <div class="footer-contact">
+        📍 5367 Spring Park Rd, Jacksonville, FL 32207<br>
+        📞 (904) 555-0182<br>
+        🕐 Mon–Sat 8am–7pm · Sun 9am–5pm
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">Shop</div>
+      <ul class="footer-links">
+        <li><a href="produce.html">Produce</a></li>
+        <li><a href="shop.html">Meats &amp; Poultry</a></li>
+        <li><a href="shop.html">Seafood</a></li>
+        <li><a href="shop.html">Dairy &amp; Eggs</a></li>
+        <li><a href="shop.html">Bakery</a></li>
+        <li><a href="shop.html">Deli</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">About</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Our Farmers</a></li>
+        <li><a href="#">Freshness Promise</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Help</div>
+      <ul class="footer-links">
+        <li><a href="#">How Ordering Works</a></li>
+        <li><a href="#">Pickup &amp; Delivery</a></li>
+        <li><a href="#">Substitutions</a></li>
+        <li><a href="#">Returns &amp; Refunds</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Freshfield Farm. All rights reserved.</span>
+    <span>Privacy Policy · Terms of Service</span>
+  </div>
+</footer>
+
+<script src="../js/cart.js"></script>
+<script>
+  function addToCart(product, btn) {
+    Cart.add(product);
+    var orig = btn.textContent;
+    btn.textContent = '✓';
+    btn.classList.add('added');
+    setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove('added');
+    }, 1200);
+  }
+</script>
+</body>
+</html>

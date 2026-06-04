@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout — Freshfield Farm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/freshfield.css" />
+  <style>
+    .checkout-layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px var(--gutter) 64px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* ── Step progress ── */
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 36px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step-item.active { color: var(--fg); }
+    .step-item.done { color: var(--accent); }
+    .step-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-item.active .step-circle { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .step-item.done .step-circle { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+    .step-connector {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin: 0 12px;
+    }
+    .step-connector.done { background: var(--accent); }
+
+    /* ── Form panels ── */
+    .checkout-panel { display: none; }
+    .checkout-panel.active { display: block; }
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    /* ── Pickup card ── */
+    .pickup-card {
+      background: var(--accent-light);
+      border: 1px solid oklch(88% 0.06 152);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pickup-card-icon { font-size: 28px; }
+    .pickup-card-main { flex: 1; }
+    .pickup-card-name { font-weight: 700; font-size: 15px; color: var(--accent); }
+    .pickup-card-sub { font-size: 13px; color: oklch(45% 0.1 152); margin-top: 2px; }
+
+    .time-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .checkout-slot {
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .checkout-slot:hover { border-color: var(--accent); }
+    .checkout-slot.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+    .checkout-slot.full { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+    .checkout-slot-sub { font-size: 10px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .checkout-slot.active .checkout-slot-sub { color: oklch(48% 0.1 152); }
+
+    /* ── Payment ── */
+    .card-mock {
+      background: linear-gradient(135deg, var(--nav-bg), oklch(24% 0.06 155));
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      color: #fff;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-mock::after {
+      content: '';
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .card-mock-chip { font-size: 24px; margin-bottom: 16px; }
+    .card-mock-num { font-size: 18px; font-family: ui-monospace, monospace; letter-spacing: 0.2em; margin-bottom: 14px; }
+    .card-mock-row { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.7; }
+
+    .payment-methods { display: flex; gap: 10px; margin-bottom: 20px; }
+    .pay-method {
+      padding: 9px 18px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .pay-method.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+    /* ── Order success ── */
+    .success-panel {
+      text-align: center;
+      padding: 48px 32px;
+    }
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin: 0 auto 20px;
+    }
+    .success-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 10px;
+    }
+    .success-sub { font-size: 16px; color: var(--muted); margin-bottom: 28px; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .order-num {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 10px 22px;
+      font-family: ui-monospace, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 28px;
+    }
+    .success-detail { font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+    /* ── Order sidebar ── */
+    .order-sidebar {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+    }
+    .sidebar-order-title { font-weight: 700; font-size: 15px; margin-bottom: 16px; }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .sidebar-item:last-of-type { border-bottom: none; }
+    .sidebar-item-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .sidebar-item-name { flex: 1; font-weight: 600; }
+    .sidebar-item-qty { font-size: 12px; color: var(--muted); }
+    .sidebar-item-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sidebar-totals { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .sidebar-total-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+    .sidebar-total-row.grand { font-weight: 700; font-size: 16px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .sidebar-total-label { color: var(--muted); }
+    .sidebar-total-label.grand { color: var(--fg); }
+    .sidebar-total-val { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="home.html">
+      <span class="nav-logo-name">Freshfield Farm</span>
+      <span class="nav-logo-est">Est. 1973 · Southside, Jacksonville</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="cart.html">← Back to Cart</a></li>
+    </ul>
+    <a href="cart.html" class="nav-cart-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart <span class="cart-badge">0</span>
+    </a>
+  </div>
+</header>
+
+<div class="checkout-layout">
+
+  <!-- Left: checkout form -->
+  <div>
+
+    <!-- Step progress -->
+    <div class="step-progress">
+      <div class="step-item active" id="stepItem1">
+        <div class="step-circle">1</div>
+        <span>Contact Info</span>
+      </div>
+      <div class="step-connector" id="conn1"></div>
+      <div class="step-item" id="stepItem2">
+        <div class="step-circle">2</div>
+        <span>Pickup Time</span>
+      </div>
+      <div class="step-connector" id="conn2"></div>
+      <div class="step-item" id="stepItem3">
+        <div class="step-circle">3</div>
+        <span>Payment</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Contact Info -->
+    <div class="checkout-panel active" id="panel1">
+      <div class="panel-title">Contact Information</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input class="form-input" type="text" placeholder="Sarah" id="firstName" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name</label>
+          <input class="form-input" type="text" placeholder="Nguyen" id="lastName" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="sarah@email.com" id="email" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mobile number (for pickup text alert)</label>
+        <input class="form-input" type="tel" placeholder="(904) 555-0100" id="phone" />
+      </div>
+      <div id="step1Error" style="color:var(--red); font-size:13px; margin-bottom:12px; display:none;">Please fill in all required fields.</div>
+      <button class="btn btn-primary btn-lg" onclick="nextStep(1)">Continue to Pickup Time →</button>
+    </div>
+
+    <!-- Step 2: Pickup Time -->
+    <div class="checkout-panel" id="panel2">
+      <div class="panel-title">Pickup Time</div>
+      <div class="pickup-card">
+        <div class="pickup-card-icon">🏪</div>
+        <div class="pickup-card-main">
+          <div class="pickup-card-name">Freshfield Farm — Southside</div>
+          <div class="pickup-card-sub">5367 Spring Park Rd, Jacksonville, FL 32207 · Curbside at the green awning</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Today, Wednesday June 4</div>
+      <div class="time-slot-grid">
+        <button class="checkout-slot full">8:00 – 10:00 AM<div class="checkout-slot-sub">Full</div></button>
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">10:00 AM – 12 PM<div class="checkout-slot-sub">3 slots left</div></button>
+        <button class="checkout-slot active" onclick="selectCheckoutSlot(this)">12:00 – 2:00 PM<div class="checkout-slot-sub">Available</div></button>
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">2:00 – 4:00 PM<div class="checkout-slot-sub">Available</div></button>
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">4:00 – 6:00 PM<div class="checkout-slot-sub">Available</div></button>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; margin-top:16px;">Tomorrow, Thursday June 5</div>
+      <div class="time-slot-grid">
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">8:00 – 10:00 AM<div class="checkout-slot-sub">Available</div></button>
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">10:00 AM – 12 PM<div class="checkout-slot-sub">Available</div></button>
+        <button class="checkout-slot" onclick="selectCheckoutSlot(this)">12:00 – 2:00 PM<div class="checkout-slot-sub">Available</div></button>
+      </div>
+
+      <div style="margin-top:8px; font-size:13px; color:var(--muted);">We'll text you when your order is ready to pick up.</div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary btn-lg" onclick="nextStep(2)">Continue to Payment →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Payment -->
+    <div class="checkout-panel" id="panel3">
+      <div class="panel-title">Payment</div>
+
+      <div class="payment-methods">
+        <button class="pay-method active" onclick="setPayMethod(this)">💳 Card</button>
+        <button class="pay-method" onclick="setPayMethod(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--fg)" style="margin-right:4px;"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.42.07 2.38.78 3.19.8 1.22-.23 2.38-1.1 3.87-.93 1.65.2 2.9.9 3.7 2.2-3.3 1.96-2.58 6.07.26 7.16-.6 1.64-1.39 3.28-3.02 3.65zM12.03 7.3c-.17-2.5 1.87-4.62 4.1-4.8.3 2.76-2.44 5.02-4.1 4.8z"/></svg>
+          Apple Pay
+        </button>
+        <button class="pay-method" onclick="setPayMethod(this)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="margin-right:4px;"><rect x="2" y="6" width="20" height="12" rx="2" fill="#4285F4"/><circle cx="9" cy="12" r="3" fill="#EA4335" opacity=".8"/><circle cx="15" cy="12" r="3" fill="#FBBC04" opacity=".8"/></svg>
+          Google Pay
+        </button>
+      </div>
+
+      <!-- Card mock -->
+      <div class="card-mock" id="cardMock">
+        <div class="card-mock-chip">💳</div>
+        <div class="card-mock-num" id="cardNumDisplay">•••• •••• •••• ••••</div>
+        <div class="card-mock-row">
+          <span>CARD HOLDER<br><strong id="cardName" style="font-size:14px; opacity:1;">YOUR NAME</strong></span>
+          <span>EXPIRES<br><strong id="cardExp" style="font-size:14px; opacity:1;">MM / YY</strong></span>
+        </div>
+      </div>
+
+      <div id="cardFields">
+        <div class="form-group">
+          <label class="form-label">Name on card</label>
+          <input class="form-input" type="text" placeholder="Sarah Nguyen" id="ccName" oninput="document.getElementById('cardName').textContent=this.value||'YOUR NAME'" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Card number</label>
+          <input class="form-input" type="text" placeholder="4242 4242 4242 4242" id="ccNum" maxlength="19"
+            oninput="var v=this.value.replace(/\D/g,'').match(/.{1,4}/g)||[]; this.value=v.join(' '); document.getElementById('cardNumDisplay').textContent=v.join(' ')+'  '.repeat(4-v.length)||'•••• •••• •••• ••••'" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Expiry</label>
+            <input class="form-input" type="text" placeholder="08 / 27" id="ccExp" maxlength="7"
+              oninput="var v=this.value.replace(/\D/g,''); if(v.length>=2){v=v.slice(0,2)+' / '+v.slice(2,4);} this.value=v; document.getElementById('cardExp').textContent=v||'MM / YY'" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVV</label>
+            <input class="form-input" type="text" placeholder="•••" maxlength="4" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-amber btn-lg" style="flex:1; justify-content:center;" onclick="placeOrder()">Place Order — <span id="checkoutTotal">$0.00</span></button>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--muted); text-align:center;">🔒 Secured by Stripe · Your card is not charged until your order is confirmed</div>
+    </div>
+
+    <!-- Success panel -->
+    <div class="checkout-panel" id="panelSuccess">
+      <div class="success-panel">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Order Confirmed!</div>
+        <div class="success-sub">We're picking your order fresh right now. You'll get a text when it's ready for pickup.</div>
+        <div class="order-num">FF-2025-4817</div>
+        <div class="success-detail">
+          <strong>Today · 12:00 – 2:00 PM Window</strong><br>
+          5367 Spring Park Rd · Look for the green awning<br>
+          Text alert will be sent to your mobile number
+        </div>
+        <div style="margin-top:32px; display:flex; gap:12px; justify-content:center;">
+          <a href="home.html" class="btn btn-primary">Back to Home</a>
+          <a href="shop.html" class="btn btn-secondary">Shop Again</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: order summary sidebar -->
+  <div class="order-sidebar" id="orderSidebar">
+    <div class="sidebar-order-title">Your Order</div>
+    <div id="sidebarItems"></div>
+    <div class="sidebar-totals" id="sidebarTotals"></div>
+  </div>
+
+</div>
+
+<footer class="footer" style="margin-top:40px;">
+  <div class="footer-grid">
+    <div><div class="footer-brand-name">Freshfield Farm</div><div class="footer-brand-desc">Family-run since 1973.</div></div>
+    <div><div class="footer-heading">Help</div><ul class="footer-links"><li><a href="#">Contact</a></li><li><a href="#">Returns</a></li></ul></div>
+    <div><div class="footer-heading">Visit</div><ul class="footer-links"><li><a href="#">5367 Spring Park Rd</a></li></ul></div>
+    <div></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 Freshfield Farm</span><span>Privacy · Terms</span></div>
+</footer>
+
+<script src="../js/cart.js"></script>
+<script>
+  Cart.seed();
+  var currentStep = 1;
+
+  function renderSidebar() {
+    var items = Cart.get();
+    var subtotal = Cart.subtotal();
+    var tax = subtotal * 0.07;
+    var total = subtotal + tax;
+    document.getElementById('checkoutTotal').textContent = '$' + total.toFixed(2);
+
+    document.getElementById('sidebarItems').innerHTML = items.map(function(item) {
+      return '<div class="sidebar-item">' +
+        '<div class="sidebar-item-emoji" style="background:' + item.bg + ';">' + item.emoji + '</div>' +
+        '<div class="sidebar-item-name">' + item.name + '<div class="sidebar-item-qty">× ' + item.qty + '</div></div>' +
+        '<div class="sidebar-item-price">$' + (item.price * item.qty).toFixed(2) + '</div>' +
+      '</div>';
+    }).join('');
+
+    document.getElementById('sidebarTotals').innerHTML =
+      '<div class="sidebar-total-row"><span class="sidebar-total-label">Subtotal</span><span class="sidebar-total-val">$' + subtotal.toFixed(2) + '</span></div>' +
+      '<div class="sidebar-total-row"><span class="sidebar-total-label">Pickup</span><span class="sidebar-total-val" style="color:var(--accent);">FREE</span></div>' +
+      '<div class="sidebar-total-row"><span class="sidebar-total-label">Tax (7%)</span><span class="sidebar-total-val">$' + tax.toFixed(2) + '</span></div>' +
+      '<div class="sidebar-total-row grand"><span class="sidebar-total-label grand">Total</span><span class="sidebar-total-val">$' + total.toFixed(2) + '</span></div>';
+  }
+
+  function nextStep(from) {
+    if (from === 1) {
+      var first = document.getElementById('firstName').value.trim();
+      var email = document.getElementById('email').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      if (!first || !email || !phone) {
+        document.getElementById('step1Error').style.display = 'block';
+        return;
+      }
+      document.getElementById('step1Error').style.display = 'none';
+    }
+    goToStep(from + 1);
+  }
+
+  function prevStep(from) { goToStep(from - 1); }
+
+  function goToStep(step) {
+    currentStep = step;
+    for (var i = 1; i <= 3; i++) {
+      document.getElementById('panel' + i).classList.toggle('active', i === step);
+      var item = document.getElementById('stepItem' + i);
+      item.classList.remove('active', 'done');
+      if (i === step) item.classList.add('active');
+      if (i < step) { item.classList.add('done'); item.querySelector('.step-circle').textContent = '✓'; }
+      else item.querySelector('.step-circle').textContent = i;
+    }
+    for (var c = 1; c <= 2; c++) {
+      document.getElementById('conn' + c).classList.toggle('done', c < step);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function selectCheckoutSlot(btn) {
+    document.querySelectorAll('.checkout-slot:not(.full)').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  function setPayMethod(btn) {
+    document.querySelectorAll('.pay-method').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('cardFields').style.display = btn.textContent.trim().startsWith('💳') ? 'block' : 'none';
+  }
+
+  function placeOrder() {
+    Cart.save([]);
+    Cart.updateBadges();
+    document.querySelectorAll('.checkout-panel').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('panelSuccess').classList.add('active');
+    document.getElementById('orderSidebar').style.display = 'none';
+    document.querySelectorAll('.step-progress .step-item').forEach(function(item) {
+      item.classList.remove('active');
+      item.classList.add('done');
+      item.querySelector('.step-circle').textContent = '✓';
+    });
+    document.querySelectorAll('.step-connector').forEach(function(c){ c.classList.add('done'); });
+  }
+
+  renderSidebar();
+</script>
+</body>
+</html>

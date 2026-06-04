@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heirloom Tomatoes — Freshfield Farm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/freshfield.css" />
+  <style>
+    .product-page {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 32px var(--gutter) 64px;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 64px;
+      align-items: start;
+    }
+
+    /* ── Image column ── */
+    .product-gallery { position: sticky; top: calc(var(--nav-h) + 24px); }
+    .product-main-img {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 24px;
+      background: linear-gradient(135deg,#ffe0d0,#ffb8a0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 130px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .product-thumbs {
+      display: flex;
+      gap: 10px;
+    }
+    .product-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      background: linear-gradient(135deg,#ffe0d0,#ffb8a0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .product-thumb:first-child { border-color: var(--accent); }
+    .product-thumb:hover { border-color: var(--accent-mid); }
+
+    /* ── Info column ── */
+    .product-info { padding-top: 8px; }
+    .product-dept-link {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .product-dept-link:hover { text-decoration: underline; }
+    .product-title {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.1;
+      margin: 10px 0 6px;
+    }
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .stars { color: var(--amber); letter-spacing: 2px; }
+    .rating-count { color: var(--muted); }
+
+    .product-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .product-big-price {
+      font-size: 38px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+    }
+    .product-big-unit { font-size: 17px; color: var(--muted); font-weight: 400; }
+    .product-min-note { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    /* ── Unit selector ── */
+    .unit-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .unit-btn {
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--fg);
+      transition: all 0.15s;
+    }
+    .unit-btn.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+    .unit-btn:hover:not(.active) { border-color: var(--accent-mid); }
+
+    /* ── Add to cart row ── */
+    .add-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .add-row .btn-primary { flex: 1; justify-content: center; padding: 16px; font-size: 16px; }
+
+    /* ── Provenance card ── */
+    .provenance-card {
+      background: var(--accent-light);
+      border: 1px solid oklch(88% 0.06 152);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .provenance-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .provenance-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .provenance-farm { font-size: 15px; font-weight: 700; color: var(--accent); }
+    .provenance-location { font-size: 12px; color: oklch(45% 0.1 152); margin-top: 1px; }
+    .provenance-body { font-size: 14px; color: oklch(36% 0.1 152); line-height: 1.7; }
+    .provenance-tags { display: flex; gap: 6px; margin-top: 12px; }
+
+    /* ── Nutrition / details tabs ── */
+    .details-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .details-tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      margin-bottom: -1px;
+      transition: all 0.15s;
+    }
+    .details-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { color: var(--muted); }
+    .detail-val { font-weight: 600; }
+
+    /* ── Related products ── */
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .related-grid .product-card { text-decoration: none; color: inherit; }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="home.html">
+      <span class="nav-logo-name">Freshfield Farm</span>
+      <span class="nav-logo-est">Est. 1973 · Southside, Jacksonville</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="produce.html">Produce</a></li>
+      <li><a href="#">Our Story</a></li>
+    </ul>
+    <input type="search" class="nav-search" placeholder="Search produce, meats…" />
+    <a href="cart.html" class="nav-cart-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart <span class="cart-badge">0</span>
+    </a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="home.html">Home</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="shop.html">Shop</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="produce.html">Produce</a>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-current">Heirloom Tomatoes</span>
+  </div>
+</div>
+
+<div class="product-page">
+
+  <!-- Image column -->
+  <div class="product-gallery">
+    <div class="product-main-img">🍅</div>
+    <div class="product-thumbs">
+      <div class="product-thumb">🍅</div>
+      <div class="product-thumb">🍅</div>
+      <div class="product-thumb" style="background:linear-gradient(135deg,#fffbe8,#f5e090); font-size:22px;">📦</div>
+    </div>
+  </div>
+
+  <!-- Info column -->
+  <div class="product-info">
+    <a href="produce.html" class="product-dept-link">← Produce</a>
+
+    <h1 class="product-title">Heirloom<br>Tomatoes</h1>
+
+    <div class="product-tags" style="margin-bottom: 14px;">
+      <span class="tag tag-green">In Season</span>
+      <span class="tag tag-green">Local</span>
+      <span class="tag tag-amber">Harvested Today</span>
+    </div>
+
+    <div class="product-rating">
+      <span class="stars">★★★★★</span>
+      <span style="font-weight:700;">4.9</span>
+      <span class="rating-count">(47 reviews)</span>
+    </div>
+
+    <div class="product-price-row">
+      <span class="product-big-price" id="priceDisplay">$3.49</span>
+      <span class="product-big-unit" id="unitDisplay">/lb</span>
+    </div>
+    <div class="product-min-note">Minimum order: 0.5 lb · Average bunch ≈ 0.8 – 1.2 lbs</div>
+
+    <!-- Unit selector -->
+    <div class="unit-selector">
+      <button class="unit-btn active" onclick="setUnit('lb', '$3.49', '/lb', this)">By the pound</button>
+      <button class="unit-btn" onclick="setUnit('bunch', '$4.29', '/bunch (≈1.2lb)', this)">Bunch (≈1.2 lb)</button>
+      <button class="unit-btn" onclick="setUnit('basket', '$11.99', '/basket (4 lb)', this)">Basket (4 lb)</button>
+    </div>
+
+    <!-- Add to cart -->
+    <div class="add-row">
+      <div class="qty-stepper">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-val" id="qtyVal">1</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <button class="btn btn-primary" onclick="addProduct()">
+        Add to Cart — <span id="addTotal">$3.49</span>
+      </button>
+    </div>
+
+    <div id="addConfirm" style="display:none; color:var(--accent); font-size:14px; font-weight:600; margin-bottom:16px;">
+      ✓ Added to your cart
+    </div>
+
+    <!-- Farm provenance -->
+    <div class="provenance-card">
+      <div class="provenance-header">
+        <div class="provenance-icon">🌱</div>
+        <div>
+          <div class="provenance-farm">Hernandez Family Farm</div>
+          <div class="provenance-location">Plant City, FL · 130 miles from our store</div>
+        </div>
+      </div>
+      <div class="provenance-body">
+        Marco Hernandez has been growing heirloom tomatoes on this same 40-acre plot since 1989 — the year he first started selling to us. His family grows 9 heirloom varieties selected for flavor, not shelf life. These were picked at sunrise and drove straight to our dock this morning.
+      </div>
+      <div class="provenance-tags">
+        <span class="tag tag-green">No Pesticides</span>
+        <span class="tag tag-green">Hand-Picked</span>
+        <span class="tag tag-grey">Partner Since 1989</span>
+      </div>
+    </div>
+
+    <!-- Details tabs -->
+    <div class="details-tabs">
+      <button class="details-tab active" onclick="showTab('freshness', this)">Freshness</button>
+      <button class="details-tab" onclick="showTab('nutrition', this)">Nutrition</button>
+      <button class="details-tab" onclick="showTab('storage', this)">Storage</button>
+    </div>
+
+    <div id="tab-freshness" class="tab-panel active">
+      <div class="detail-row"><span class="detail-key">Harvested</span><span class="detail-val" style="color:var(--accent);">Today, 5:30 AM</span></div>
+      <div class="detail-row"><span class="detail-key">Farm to store</span><span class="detail-val">3.5 hours</span></div>
+      <div class="detail-row"><span class="detail-key">Best used by</span><span class="detail-val">Within 5–7 days</span></div>
+      <div class="detail-row"><span class="detail-key">Variety</span><span class="detail-val">Cherokee Purple, Brandywine Mix</span></div>
+      <div class="detail-row"><span class="detail-key">Ripeness</span><span class="detail-val">Peak ripe — ready to eat</span></div>
+    </div>
+
+    <div id="tab-nutrition" class="tab-panel">
+      <div class="detail-row"><span class="detail-key">Calories</span><span class="detail-val">18 kcal / 100g</span></div>
+      <div class="detail-row"><span class="detail-key">Vitamin C</span><span class="detail-val">23% DV</span></div>
+      <div class="detail-row"><span class="detail-key">Potassium</span><span class="detail-val">8% DV</span></div>
+      <div class="detail-row"><span class="detail-key">Lycopene</span><span class="detail-val">High (heirloom varieties)</span></div>
+    </div>
+
+    <div id="tab-storage" class="tab-panel">
+      <div class="detail-row"><span class="detail-key">At room temp</span><span class="detail-val">5–7 days (recommended)</span></div>
+      <div class="detail-row"><span class="detail-key">Refrigerated</span><span class="detail-val">Up to 2 weeks (reduces flavor)</span></div>
+      <div class="detail-row"><span class="detail-key">Do not freeze</span><span class="detail-val">Affects texture</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Related products -->
+<div class="container" style="margin-bottom: 64px;">
+  <div class="section-hd">
+    <div class="section-title">From the Same Farm</div>
+    <a href="produce.html" class="section-link">See all produce →</a>
+  </div>
+  <div class="related-grid">
+    <a href="product.html" class="product-card card card-hover related-grid">
+      <div class="product-img" style="background:linear-gradient(135deg,#ffe4a0,#f0b830); font-size:48px;">🫑</div>
+      <div class="product-body">
+        <div class="product-tags"><span class="tag tag-green">In Season</span></div>
+        <div class="product-name">Sweet Bell Peppers</div>
+        <div class="product-source">Hernandez Family Farm</div>
+        <div class="product-footer">
+          <div><span class="product-price">$1.79</span><span class="product-unit">/ea</span></div>
+          <button class="add-btn" onclick="event.preventDefault(); Cart.add({id:'p020',name:'Sweet Bell Peppers',price:1.79,unit:'/ea',source:'Hernandez Family Farm',emoji:'🫑',bg:'linear-gradient(135deg,#ffe4a0,#f0b830)'}); this.textContent='✓'; this.classList.add('added'); var b=this; setTimeout(function(){b.textContent='+';b.classList.remove('added');},1200);">+</button>
+        </div>
+      </div>
+    </a>
+    <a href="product.html" class="product-card card card-hover">
+      <div class="product-img" style="background:linear-gradient(135deg,#e0f0e0,#90c890); font-size:48px;">🥒</div>
+      <div class="product-body">
+        <div class="product-tags"><span class="tag tag-green">Local</span></div>
+        <div class="product-name">Kirby Cucumbers</div>
+        <div class="product-source">Hernandez Family Farm</div>
+        <div class="product-footer">
+          <div><span class="product-price">$0.99</span><span class="product-unit">/ea</span></div>
+          <button class="add-btn" onclick="event.preventDefault(); Cart.add({id:'p021',name:'Kirby Cucumbers',price:0.99,unit:'/ea',source:'Hernandez Family Farm',emoji:'🥒',bg:'linear-gradient(135deg,#e0f0e0,#90c890)'}); this.textContent='✓'; this.classList.add('added'); var b=this; setTimeout(function(){b.textContent='+';b.classList.remove('added');},1200);">+</button>
+        </div>
+      </div>
+    </a>
+    <a href="product.html" class="product-card card card-hover">
+      <div class="product-img" style="background:linear-gradient(135deg,#ffd0e8,#ff9fc0); font-size:48px;">🍓</div>
+      <div class="product-body">
+        <div class="product-tags"><span class="tag tag-green">In Season</span></div>
+        <div class="product-name">Local Strawberries</div>
+        <div class="product-source">Berry Hill Farm</div>
+        <div class="product-footer">
+          <div><span class="product-price">$4.99</span><span class="product-unit">/pint</span></div>
+          <button class="add-btn" onclick="event.preventDefault(); Cart.add({id:'p003',name:'Local Strawberries',price:4.99,unit:'/pint',source:'Berry Hill Farm',emoji:'🍓',bg:'linear-gradient(135deg,#ffd0e8,#ff9fc0)'}); this.textContent='✓'; this.classList.add('added'); var b=this; setTimeout(function(){b.textContent='+';b.classList.remove('added');},1200);">+</button>
+        </div>
+      </div>
+    </a>
+    <a href="product.html" class="product-card card card-hover">
+      <div class="product-img" style="background:linear-gradient(135deg,#fff3c0,#ffe080); font-size:48px;">🌽</div>
+      <div class="product-body">
+        <div class="product-tags"><span class="tag tag-green">Local</span></div>
+        <div class="product-name">Florida Sweet Corn</div>
+        <div class="product-source">Sunshine Ridge Farm</div>
+        <div class="product-footer">
+          <div><span class="product-price">$0.79</span><span class="product-unit">/ear</span></div>
+          <button class="add-btn" onclick="event.preventDefault(); Cart.add({id:'p002',name:'Florida Sweet Corn',price:0.79,unit:'/ear',source:'Sunshine Ridge Farm',emoji:'🌽',bg:'linear-gradient(135deg,#fff3c0,#ffe080)'}); this.textContent='✓'; this.classList.add('added'); var b=this; setTimeout(function(){b.textContent='+';b.classList.remove('added');},1200);">+</button>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div><div class="footer-brand-name">Freshfield Farm</div><div class="footer-brand-desc">Direct from the farms we know by name since 1973.</div></div>
+    <div><div class="footer-heading">Shop</div><ul class="footer-links"><li><a href="produce.html">Produce</a></li><li><a href="shop.html">All Departments</a></li></ul></div>
+    <div><div class="footer-heading">Help</div><ul class="footer-links"><li><a href="#">How It Works</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div><div class="footer-heading">Visit</div><ul class="footer-links"><li><a href="#">5367 Spring Park Rd</a></li><li><a href="#">Mon–Sat 8am–7pm</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 Freshfield Farm</span><span>Privacy · Terms</span></div>
+</footer>
+
+<script src="../js/cart.js"></script>
+<script>
+var qty = 1;
+var unitPrice = 3.49;
+
+function changeQty(delta) {
+  qty = Math.max(1, qty + delta);
+  document.getElementById('qtyVal').textContent = qty;
+  document.getElementById('addTotal').textContent = '$' + (unitPrice * qty).toFixed(2);
+}
+
+function setUnit(unit, price, unitLabel, btn) {
+  unitPrice = parseFloat(price.replace('$',''));
+  document.getElementById('priceDisplay').textContent = price;
+  document.getElementById('unitDisplay').textContent = unitLabel;
+  document.getElementById('addTotal').textContent = '$' + (unitPrice * qty).toFixed(2);
+  document.querySelectorAll('.unit-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+function addProduct() {
+  Cart.add({ id:'p001', name:'Heirloom Tomatoes', price: unitPrice, unit: document.getElementById('unitDisplay').textContent, source:'Hernandez Family Farm', emoji:'🍅', bg:'linear-gradient(135deg,#ffe0d0,#ffb8a0)', qty: qty });
+  var confirm = document.getElementById('addConfirm');
+  confirm.style.display = 'block';
+  setTimeout(function(){ confirm.style.display = 'none'; }, 2500);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.details-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Freshfield Farm — Prototype Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: oklch(99% 0.003 88);
+      color: oklch(18% 0.022 155);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      background: #1c3428;
+      padding: 0;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .header-logo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f5f0e8;
+    }
+    .header-sep { width: 1px; height: 32px; background: rgba(255,255,255,0.15); }
+    .header-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(245,240,232,0.62);
+      letter-spacing: 0.04em;
+    }
+    .header-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(245,240,232,0.7);
+      letter-spacing: 0.06em;
+    }
+
+    .intro {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 48px 32px 36px;
+    }
+    .intro-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: oklch(18% 0.022 155);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .intro-sub {
+      font-size: 16px;
+      color: oklch(50% 0.014 155);
+      line-height: 1.65;
+      max-width: 680px;
+      margin-bottom: 24px;
+    }
+    .intro-meta {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .meta-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      background: #fff;
+      border: 1px solid oklch(90% 0.009 90);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: oklch(18% 0.022 155);
+    }
+    .meta-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: oklch(40% 0.13 152);
+    }
+
+    .flow-label {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: oklch(50% 0.014 155);
+    }
+    .flow-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 32px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: oklch(40% 0.13 152);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .flow-step:hover { background: oklch(34% 0.12 152); }
+    .flow-arrow {
+      color: oklch(70% 0.06 152);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .screen-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .screen-card {
+      background: #fff;
+      border: 1px solid oklch(90% 0.009 90);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .screen-card:hover {
+      box-shadow: 0 8px 32px rgba(20,40,30,0.13);
+      transform: translateY(-3px);
+    }
+
+    .screen-preview {
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-home    { background: linear-gradient(160deg, #1c3428 60%, oklch(28% 0.08 152)); }
+    .preview-shop    { background: linear-gradient(160deg, oklch(97% 0.005 90), #f5f8f5); }
+    .preview-produce { background: linear-gradient(160deg, oklch(94% 0.04 152), #e8f4e8); }
+    .preview-product { background: linear-gradient(160deg, #fff8f5, oklch(95% 0.04 28)); }
+    .preview-cart    { background: linear-gradient(160deg, #f5f8ff, oklch(95% 0.04 240)); }
+    .preview-checkout{ background: linear-gradient(160deg, #fff8e8, oklch(95% 0.04 62)); }
+
+    .preview-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .preview-emoji { font-size: 48px; }
+    .preview-mock-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f5f0e8;
+    }
+    .preview-mock-headline.dark { color: oklch(18% 0.022 155); }
+    .preview-mock-sub { font-size: 12px; color: rgba(245,240,232,0.65); }
+    .preview-mock-sub.dark { color: oklch(50% 0.014 155); }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 64px);
+      gap: 6px;
+    }
+    .mini-cell {
+      height: 56px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .mini-cart { width: 200px; display: flex; flex-direction: column; gap: 6px; }
+    .mini-cart-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .mini-cart-item-emoji { font-size: 18px; }
+
+    .screen-info { padding: 20px 22px 22px; }
+    .screen-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: oklch(50% 0.014 155);
+      margin-bottom: 5px;
+    }
+    .screen-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: oklch(18% 0.022 155);
+      margin-bottom: 6px;
+    }
+    .screen-desc {
+      font-size: 13px;
+      color: oklch(50% 0.014 155);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .screen-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .screen-feature {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: oklch(94% 0.04 152);
+      color: oklch(40% 0.13 152);
+    }
+    .screen-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      background: oklch(40% 0.13 152);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .screen-cta:hover { background: oklch(34% 0.12 152); }
+
+    .footer {
+      background: #1c3428;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f5f0e8;
+    }
+    .footer-note { font-size: 12px; color: rgba(245,240,232,0.5); }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">Freshfield Farm</div>
+    <div class="header-sep"></div>
+    <div class="header-title">E-Commerce Prototype — All Service Windows</div>
+    <div class="header-badge">6 Screens · Interactive</div>
+  </div>
+</header>
+
+<div class="intro">
+  <h1 class="intro-headline">Freshfield Farm<br>Online Ordering Prototype</h1>
+  <p class="intro-sub">Complete customer-facing prototype covering all service windows: homepage, department browse, produce, product detail, cart, and checkout. Cart state persists across screens via localStorage. All pricing, farm sources, and copy are specific to Freshfield Farm.</p>
+  <div class="intro-meta">
+    <div class="meta-chip"><span class="meta-chip-dot"></span>6 linked screens</div>
+    <div class="meta-chip"><span class="meta-chip-dot"></span>Working cart &amp; filters</div>
+    <div class="meta-chip"><span class="meta-chip-dot"></span>Farm provenance storytelling</div>
+    <div class="meta-chip"><span class="meta-chip-dot"></span>Curbside pickup flow</div>
+    <div class="meta-chip"><span class="meta-chip-dot"></span>Multi-step checkout</div>
+  </div>
+</div>
+
+<div class="flow-label">Customer journey</div>
+<div class="flow-bar">
+  <a href="screens/home.html" class="flow-step">🏠 Home</a>
+  <span class="flow-arrow">→</span>
+  <a href="screens/shop.html" class="flow-step">🛒 Shop</a>
+  <span class="flow-arrow">→</span>
+  <a href="screens/produce.html" class="flow-step">🥦 Produce</a>
+  <span class="flow-arrow">→</span>
+  <a href="screens/product.html" class="flow-step">🍅 Product Detail</a>
+  <span class="flow-arrow">→</span>
+  <a href="screens/cart.html" class="flow-step">🛍 Cart</a>
+  <span class="flow-arrow">→</span>
+  <a href="screens/checkout.html" class="flow-step">✓ Checkout</a>
+</div>
+
+<div class="screen-grid">
+
+  <a href="screens/home.html" class="screen-card">
+    <div class="screen-preview preview-home">
+      <div class="preview-content">
+        <div class="preview-mock-headline">Farm Fresh<br>Since 1973.</div>
+        <div class="preview-mock-sub">Jacksonville's best-kept secret<br>for produce, meats & seafood</div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <div style="background:oklch(65% 0.13 62); color:#fff; padding:6px 14px; border-radius:6px; font-size:11px; font-weight:700;">Shop Now</div>
+          <div style="background:rgba(255,255,255,0.12); color:#fff; padding:6px 14px; border-radius:6px; font-size:11px; font-weight:700; border:1px solid rgba(255,255,255,0.2);">Our Story</div>
+        </div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">01 · Homepage</div>
+      <div class="screen-name">Home</div>
+      <div class="screen-desc">Full-bleed dark green hero with "Just Arrived This Morning" product panel. Department tiles, Today's Best products, farm provenance storytelling, and 3-step how-ordering-works section.</div>
+      <div class="screen-features">
+        <span class="screen-feature">Hero + live products</span>
+        <span class="screen-feature">6 dept tiles</span>
+        <span class="screen-feature">Farm story</span>
+        <span class="screen-feature">Add to cart</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+  <a href="screens/shop.html" class="screen-card">
+    <div class="screen-preview preview-shop">
+      <div class="preview-content">
+        <div class="mini-grid">
+          <div class="mini-cell" style="background:linear-gradient(135deg,#ffe0d0,#ffb8a0);">🍅</div>
+          <div class="mini-cell" style="background:linear-gradient(135deg,#c8e8ff,#8dc8f0);">🦐</div>
+          <div class="mini-cell" style="background:linear-gradient(135deg,#ffd0c0,#e8957a);">🥩</div>
+          <div class="mini-cell" style="background:linear-gradient(135deg,#fff3c0,#ffe080);">🌽</div>
+        </div>
+        <div class="preview-mock-headline dark" style="font-size:16px;">All Products</div>
+        <div class="preview-mock-sub dark">Department filter · Sort · Search</div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">02 · Browse</div>
+      <div class="screen-name">Shop All</div>
+      <div class="screen-desc">Full product catalog with sidebar department navigation, quick-filter pills (In Season, Just In, On Sale, Local), sort controls, and live search. 18 products across 6 departments.</div>
+      <div class="screen-features">
+        <span class="screen-feature">Live JS filter</span>
+        <span class="screen-feature">Sort &amp; search</span>
+        <span class="screen-feature">18 products</span>
+        <span class="screen-feature">Add to cart</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+  <a href="screens/produce.html" class="screen-card">
+    <div class="screen-preview preview-produce">
+      <div class="preview-content">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+          <span style="background:oklch(40% 0.13 152); color:#fff; padding:3px 9px; border-radius:999px; font-size:10px; font-weight:700;">In Season</span>
+          <span style="background:oklch(94% 0.04 152); color:oklch(40% 0.13 152); padding:3px 9px; border-radius:999px; font-size:10px; font-weight:700;">Local FL</span>
+          <span style="background:#fff8c0; color:oklch(50% 0.14 62); padding:3px 9px; border-radius:999px; font-size:10px; font-weight:700;">Organic</span>
+        </div>
+        <div class="preview-emoji">🥦🍅🌽🥕</div>
+        <div class="preview-mock-headline dark" style="font-size:15px;">84 items · Fresh today</div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">03 · Department</div>
+      <div class="screen-name">Produce</div>
+      <div class="screen-desc">Produce department with sticky sidebar filters (category, source, price slider), season banner, sort tabs, and 12 specific Florida produce items with farm attribution on each card.</div>
+      <div class="screen-features">
+        <span class="screen-feature">Price slider</span>
+        <span class="screen-feature">Category filter</span>
+        <span class="screen-feature">Season banner</span>
+        <span class="screen-feature">12 items</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+  <a href="screens/product.html" class="screen-card">
+    <div class="screen-preview preview-product">
+      <div class="preview-content">
+        <div style="font-size:72px;">🍅</div>
+        <div class="preview-mock-headline dark" style="font-size:18px;">Heirloom Tomatoes</div>
+        <div class="preview-mock-sub dark">Hernandez Family Farm · Plant City</div>
+        <div style="background:oklch(40% 0.13 152); color:#fff; padding:6px 20px; border-radius:8px; font-size:11px; font-weight:700;">Add to Cart</div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">04 · Detail</div>
+      <div class="screen-name">Product Detail</div>
+      <div class="screen-desc">Full product page with unit selector (by-lb / bunch / basket), qty stepper, real-time add-to-cart, and a dedicated farm provenance card with Marco Hernandez's story. Nutrition + storage tabs.</div>
+      <div class="screen-features">
+        <span class="screen-feature">Unit picker</span>
+        <span class="screen-feature">Farm provenance card</span>
+        <span class="screen-feature">Detail tabs</span>
+        <span class="screen-feature">Related items</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+  <a href="screens/cart.html" class="screen-card">
+    <div class="screen-preview preview-cart">
+      <div class="preview-content">
+        <div class="mini-cart">
+          <div class="mini-cart-item"><span class="mini-cart-item-emoji">🍅</span><span style="flex:1;">Heirloom Tomatoes</span><span>×2</span></div>
+          <div class="mini-cart-item"><span class="mini-cart-item-emoji">🌽</span><span style="flex:1;">Sweet Corn</span><span>×4</span></div>
+          <div class="mini-cart-item"><span class="mini-cart-item-emoji">🥩</span><span style="flex:1;">Ground Beef</span><span>×1</span></div>
+        </div>
+        <div style="background:oklch(65% 0.13 62); color:#fff; padding:6px 20px; border-radius:8px; font-size:11px; font-weight:700; margin-top:8px;">Checkout →</div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">05 · Cart</div>
+      <div class="screen-name">Cart</div>
+      <div class="screen-desc">Dynamic cart rendered from localStorage. Qty adjusters, item removal, curbside pickup / local delivery toggle with time slot grid. Promo code field (try: FRESH10). Live order summary with tax.</div>
+      <div class="screen-features">
+        <span class="screen-feature">localStorage cart</span>
+        <span class="screen-feature">Time slot picker</span>
+        <span class="screen-feature">Promo codes</span>
+        <span class="screen-feature">Live totals</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+  <a href="screens/checkout.html" class="screen-card">
+    <div class="screen-preview preview-checkout">
+      <div class="preview-content">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:oklch(40% 0.13 152); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">✓</div>
+          <div style="height:1px; width:28px; background:oklch(40% 0.13 152);"></div>
+          <div style="width:26px; height:26px; border-radius:50%; background:oklch(40% 0.13 152); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">✓</div>
+          <div style="height:1px; width:28px; background:oklch(40% 0.13 152);"></div>
+          <div style="width:26px; height:26px; border-radius:50%; background:oklch(40% 0.13 152); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;">3</div>
+        </div>
+        <div class="preview-mock-headline dark" style="font-size:17px;">Step 3: Payment</div>
+        <div style="background:oklch(65% 0.13 62); color:#fff; padding:7px 20px; border-radius:8px; font-size:11px; font-weight:700;">Place Order — $27.04</div>
+      </div>
+    </div>
+    <div class="screen-info">
+      <div class="screen-num">06 · Checkout</div>
+      <div class="screen-name">Checkout</div>
+      <div class="screen-desc">3-step checkout: contact info → pickup time selection → payment. Card number formats live as you type. Step progress indicator. Order confirmation screen with order number FF-2025-4817 after placement.</div>
+      <div class="screen-features">
+        <span class="screen-feature">3-step flow</span>
+        <span class="screen-feature">Form validation</span>
+        <span class="screen-feature">Live card preview</span>
+        <span class="screen-feature">Order confirmed</span>
+      </div>
+      <span class="screen-cta">Open screen →</span>
+    </div>
+  </a>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-brand">Freshfield Farm</div>
+  <div class="footer-note">Prototype built for ARK · Freshfield Farm e-commerce · All service windows · 6 interactive screens</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Cart — Freshfield Farm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/freshfield.css" />
+  <style>
+    .cart-layout {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 32px var(--gutter) 64px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* ── Cart items ── */
+    .cart-section-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .cart-items { display: flex; flex-direction: column; gap: 0; }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .cart-item-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .cart-item-source { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .cart-item-unit { font-size: 12px; color: var(--muted); }
+    .cart-item-controls { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .cart-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .cart-remove:hover { background: var(--red-light); color: var(--red); }
+    .cart-item-price-col { text-align: right; min-width: 90px; }
+    .cart-item-price { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cart-item-price-each { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .cart-empty {
+      text-align: center;
+      padding: 64px 32px;
+      color: var(--muted);
+    }
+    .cart-empty-icon { font-size: 60px; margin-bottom: 16px; }
+    .cart-empty-title { font-family: var(--font-display); font-size: 24px; color: var(--fg); margin-bottom: 8px; }
+
+    /* ── Fulfillment toggle ── */
+    .fulfillment-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .fulfillment-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+    }
+    .fulfillment-btn {
+      padding: 14px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .fulfillment-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+    .fulfillment-detail { padding: 18px 20px; }
+    .fulfillment-label { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+    .time-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .time-slot {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--fg);
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .time-slot:hover { border-color: var(--accent); color: var(--accent); }
+    .time-slot.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+    .time-slot.full { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+
+    /* ── Order summary ── */
+    .order-summary {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+    }
+    .order-summary-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .summary-row-label { color: var(--muted); }
+    .summary-row-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .summary-row-val.free { color: var(--accent); }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+    .summary-total-label { font-size: 16px; font-weight: 700; }
+    .summary-total-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .promo-row input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: var(--font-body);
+      outline: none;
+    }
+    .promo-row input:focus { border-color: var(--accent); }
+
+    .trust-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .trust-badge { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+    .trust-badge-icon { font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="home.html">
+      <span class="nav-logo-name">Freshfield Farm</span>
+      <span class="nav-logo-est">Est. 1973 · Southside, Jacksonville</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">Home</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="produce.html">Produce</a></li>
+    </ul>
+    <input type="search" class="nav-search" placeholder="Search produce, meats…" />
+    <a href="cart.html" class="nav-cart-btn" style="background:var(--amber);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Cart <span class="cart-badge">0</span>
+    </a>
+  </div>
+</header>
+
+<div class="cart-layout">
+
+  <!-- Left: items + fulfillment -->
+  <div>
+    <div class="cart-section-title">Your Cart <span id="cartCountTitle" style="font-size:20px; font-weight:400; color:var(--muted);"></span></div>
+
+    <!-- Fulfillment selector -->
+    <div class="fulfillment-card">
+      <div class="fulfillment-toggle">
+        <button class="fulfillment-btn active" id="btnPickup" onclick="setFulfillment('pickup')">🏪 Curbside Pickup</button>
+        <button class="fulfillment-btn" id="btnDelivery" onclick="setFulfillment('delivery')">🚗 Local Delivery</button>
+      </div>
+      <div class="fulfillment-detail" id="pickupDetail">
+        <div class="fulfillment-label">Choose a pickup window — today or tomorrow</div>
+        <div class="time-slots">
+          <button class="time-slot full">Today 8–10 AM (Full)</button>
+          <button class="time-slot" onclick="selectSlot(this)">Today 10–12 PM</button>
+          <button class="time-slot" onclick="selectSlot(this)">Today 12–2 PM</button>
+          <button class="time-slot active" onclick="selectSlot(this)">Today 2–4 PM</button>
+          <button class="time-slot" onclick="selectSlot(this)">Today 4–6 PM</button>
+          <button class="time-slot" onclick="selectSlot(this)">Tmrw 8–10 AM</button>
+          <button class="time-slot" onclick="selectSlot(this)">Tmrw 10–12 PM</button>
+          <button class="time-slot" onclick="selectSlot(this)">Tmrw 12–2 PM</button>
+        </div>
+        <div style="margin-top:12px; font-size:12px; color:var(--muted);">📍 5367 Spring Park Rd, Jacksonville FL 32207 · Pull up to the green sign</div>
+      </div>
+      <div class="fulfillment-detail" id="deliveryDetail" style="display:none;">
+        <div class="fulfillment-label">Delivery area &amp; estimate</div>
+        <div style="font-size:14px; color:var(--fg); margin-bottom:10px;">We deliver within 8 miles of our store. Enter your zip to confirm.</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" class="form-input" placeholder="Zip code" style="max-width:140px;" />
+          <button class="btn btn-secondary btn-sm">Check</button>
+        </div>
+        <div style="margin-top:10px; font-size:13px; color:var(--muted);">$4.99 flat delivery fee · Same-day if ordered before 2 PM</div>
+      </div>
+    </div>
+
+    <!-- Cart items -->
+    <div class="cart-items" id="cartItems">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div style="margin-top: 24px; display:flex; justify-content:space-between; align-items:center;">
+      <a href="produce.html" class="btn btn-secondary btn-sm">← Continue Shopping</a>
+      <button class="btn btn-sm" style="color:var(--red); border:1.5px solid var(--red); background:transparent;" onclick="clearCart()">Remove All</button>
+    </div>
+  </div>
+
+  <!-- Right: order summary -->
+  <div class="order-summary">
+    <div class="order-summary-title">Order Summary</div>
+
+    <div class="summary-row">
+      <span class="summary-row-label">Subtotal (<span id="sumCount">0</span> items)</span>
+      <span class="summary-row-val" id="sumSubtotal">$0.00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-row-label">Pickup fee</span>
+      <span class="summary-row-val free" id="sumFulfillment">FREE</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-row-label">Est. tax (7%)</span>
+      <span class="summary-row-val" id="sumTax">$0.00</span>
+    </div>
+
+    <div class="summary-total">
+      <span class="summary-total-label">Total</span>
+      <span class="summary-total-val" id="sumTotal">$0.00</span>
+    </div>
+
+    <!-- Promo code -->
+    <div class="promo-row">
+      <input type="text" placeholder="Promo code" id="promoInput" />
+      <button class="btn btn-secondary btn-sm" onclick="applyPromo()">Apply</button>
+    </div>
+    <div id="promoMsg" style="font-size:13px; margin-bottom:12px; display:none;"></div>
+
+    <a href="checkout.html" class="btn btn-amber" style="width:100%; justify-content:center; font-size:16px; padding:16px;" id="checkoutBtn">
+      Proceed to Checkout →
+    </a>
+
+    <div class="trust-badges">
+      <div class="trust-badge"><span class="trust-badge-icon">🔒</span>Secure checkout — Stripe-encrypted</div>
+      <div class="trust-badge"><span class="trust-badge-icon">✓</span>Freshness guaranteed or full refund</div>
+      <div class="trust-badge"><span class="trust-badge-icon">🌿</span>No memberships, no subscriptions</div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div><div class="footer-brand-name">Freshfield Farm</div><div class="footer-brand-desc">Family-run since 1973. Direct from the farms we know by name.</div></div>
+    <div><div class="footer-heading">Shop</div><ul class="footer-links"><li><a href="produce.html">Produce</a></li><li><a href="shop.html">All Departments</a></li></ul></div>
+    <div><div class="footer-heading">Help</div><ul class="footer-links"><li><a href="#">Returns &amp; Refunds</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div><div class="footer-heading">Visit</div><ul class="footer-links"><li><a href="#">5367 Spring Park Rd</a></li><li><a href="#">(904) 555-0182</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 Freshfield Farm</span><span>Privacy · Terms</span></div>
+</footer>
+
+<script src="../js/cart.js"></script>
+<script>
+  // Seed the cart with sample items if empty so the page looks real
+  Cart.seed();
+
+  var fulfillment = 'pickup';
+
+  function renderCart() {
+    var items = Cart.get();
+    var count = Cart.count();
+    var subtotal = Cart.subtotal();
+    var deliveryFee = fulfillment === 'delivery' ? 4.99 : 0;
+    var tax = (subtotal + deliveryFee) * 0.07;
+    var total = subtotal + deliveryFee + tax;
+
+    document.getElementById('cartCountTitle').textContent = count > 0 ? '(' + count + ' item' + (count===1?'':'s') + ')' : '';
+    document.getElementById('sumCount').textContent = count;
+    document.getElementById('sumSubtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('sumFulfillment').textContent = deliveryFee > 0 ? '$' + deliveryFee.toFixed(2) : 'FREE';
+    document.getElementById('sumFulfillment').className = 'summary-row-val' + (deliveryFee === 0 ? ' free' : '');
+    document.getElementById('sumTax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('sumTotal').textContent = '$' + total.toFixed(2);
+
+    var container = document.getElementById('cartItems');
+    if (items.length === 0) {
+      container.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div class="cart-empty-title">Your cart is empty</div><p style="margin-bottom:20px;">Head back to the shop and add some fresh items.</p><a href="shop.html" class="btn btn-primary">Browse Products</a></div>';
+      return;
+    }
+    container.innerHTML = items.map(function(item) {
+      return '<div class="cart-item">' +
+        '<div class="cart-item-img" style="background:' + item.bg + ';">' + item.emoji + '</div>' +
+        '<div>' +
+          '<div class="cart-item-name">' + item.name + '</div>' +
+          '<div class="cart-item-source">' + item.source + '</div>' +
+          '<div class="cart-item-controls">' +
+            '<div class="qty-stepper">' +
+              '<button class="qty-btn" onclick="changeQty(\'' + item.id + '\',-1)">−</button>' +
+              '<div class="qty-val">' + item.qty + '</div>' +
+              '<button class="qty-btn" onclick="changeQty(\'' + item.id + '\',1)">+</button>' +
+            '</div>' +
+            '<button class="cart-remove" onclick="removeItem(\'' + item.id + '\')">Remove</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cart-item-price-col">' +
+          '<div class="cart-item-price">$' + (item.price * item.qty).toFixed(2) + '</div>' +
+          '<div class="cart-item-price-each">$' + item.price.toFixed(2) + item.unit + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function changeQty(id, delta) {
+    var items = Cart.get();
+    var item = items.find(function(x){ return x.id === id; });
+    if (item) Cart.updateQty(id, item.qty + delta);
+    renderCart();
+  }
+
+  function removeItem(id) {
+    Cart.remove(id);
+    renderCart();
+  }
+
+  function clearCart() {
+    if (!confirm('Remove all items from cart?')) return;
+    Cart.save([]);
+    Cart.updateBadges();
+    renderCart();
+  }
+
+  function setFulfillment(mode) {
+    fulfillment = mode;
+    document.getElementById('btnPickup').classList.toggle('active', mode === 'pickup');
+    document.getElementById('btnDelivery').classList.toggle('active', mode === 'delivery');
+    document.getElementById('pickupDetail').style.display = mode === 'pickup' ? 'block' : 'none';
+    document.getElementById('deliveryDetail').style.display = mode === 'delivery' ? 'block' : 'none';
+    renderCart();
+  }
+
+  function selectSlot(btn) {
+    document.querySelectorAll('.time-slot:not(.full)').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+
+  function applyPromo() {
+    var code = document.getElementById('promoInput').value.trim().toUpperCase();
+    var msg = document.getElementById('promoMsg');
+    msg.style.display = 'block';
+    if (code === 'FRESH10') {
+      msg.textContent = '✓ 10% off applied!';
+      msg.style.color = 'var(--accent)';
+    } else {
+      msg.textContent = 'Code not recognized.';
+      msg.style.color = 'var(--red)';
+    }
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
